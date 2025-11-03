@@ -1,0 +1,159 @@
+### AutoPay Authentication API Tests
+
+@baseUrl = http://localhost:3000
+@contentType = application/json
+
+### Variables
+@testMobile = +919137319804
+@testEmail = test@example.com
+@testFirstName = John
+@testLastName = Doe
+@testRole = merchant
+@testPin = 1234
+
+##############################################
+### REGISTRATION FLOW (4 STEPS - OTP SEPARATED)
+##############################################
+
+### Step 1: Register - Create pending user (NO OTP sent yet)
+# @name register
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "firstName": "{{testFirstName}}",
+  "lastName": "{{testLastName}}",
+  "email": "{{testEmail}}",
+  "mobile": "{{testMobile}}",
+  "role": "{{testRole}}"
+}
+
+### Step 2: Generate OTP - Send OTP to mobile (SEPARATE endpoint)
+# User can click "Send OTP" or "Resend OTP" button
+# @name generateOTP
+POST {{baseUrl}}/auth/generate-registration-otp
+Content-Type: {{contentType}}
+
+{
+  "mobile": "{{testMobile}}"
+}
+
+### Step 3: Verify Registration OTP
+# @name verifyRegistrationOTP
+POST {{baseUrl}}/auth/verify-registration-otp
+Content-Type: {{contentType}}
+
+{
+  "mobile": "{{testMobile}}",
+  "otp": "512090"
+}
+
+### Step 4: Set PIN - Activate user and login
+# @name setRegistrationPin
+POST {{baseUrl}}/auth/set-registration-pin
+Content-Type: {{contentType}}
+
+{
+  "mobile": "{{testMobile}}",
+  "pin": "{{testPin}}"
+}
+
+##############################################
+### LOGIN
+##############################################
+
+### Login with Mobile + PIN
+# @name login
+POST {{baseUrl}}/auth/login
+Content-Type: {{contentType}}
+
+{
+  "mobile": "{{testMobile}}",
+  "pin": "{{testPin}}"
+}
+
+##############################################
+### TOKEN & OTP OPERATIONS
+##############################################
+
+### Refresh Access Token
+# @name refreshToken
+GET {{baseUrl}}/auth/refresh
+
+### Send OTP
+# @name sendOTP
+POST {{baseUrl}}/auth/otp/{{testMobile}}
+
+### Verify OTP (General)
+# @name verifyOTP
+POST {{baseUrl}}/auth/verifyOTP
+Content-Type: {{contentType}}
+
+{
+  "mobile": "{{testMobile}}",
+  "otp": "123456"
+}
+
+##############################################
+### PIN OPERATIONS
+##############################################
+
+### Set PIN (Requires Authentication)
+# @name setPin
+POST {{baseUrl}}/auth/setPin
+Content-Type: {{contentType}}
+
+{
+  "pin": "5678"
+}
+
+### Reset PIN
+# @name resetPin
+POST {{baseUrl}}/auth/resetPin
+Content-Type: {{contentType}}
+
+{
+  "mobile": "{{testMobile}}",
+  "otp": "123456",
+  "pin": "9999"
+}
+
+##############################################
+### TEST SCENARIOS
+##############################################
+
+### Test Scenario: Register as Customer
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Alice",
+  "lastName": "Customer",
+  "email": "alice.customer@example.com",
+  "mobile": "+919876543210",
+  "role": "customer"
+}
+
+### Test Scenario: Register as Merchant
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Bob",
+  "lastName": "Merchant",
+  "email": "bob.merchant@example.com",
+  "mobile": "+919876543211",
+  "role": "merchant"
+}
+
+### Test Scenario: Register as Admin
+POST {{baseUrl}}/auth/register
+Content-Type: {{contentType}}
+
+{
+  "firstName": "Admin",
+  "lastName": "User",
+  "email": "admin@autopay.com",
+  "mobile": "+919876543212",
+  "role": "admin"
+}
